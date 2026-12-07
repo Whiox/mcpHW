@@ -1,6 +1,6 @@
 # Отчет по ДЗ 5
 
-Я нарешал на **4**
+Я нарешал на **6**
 
 ## 4. Готовый инструмент на localhost
 
@@ -106,9 +106,93 @@ content-length: 131
 
 ## 6. Поиск аудитории на localhost
 
-- Вывод тестов:
-- Список инструментов после регистрации поиска:
-- Мои вызовы для `orbit` и `ORBIT` и оба результата:
+- Код поиска в `starter/tools.py`.
+- регистрация в `starter/server.py`.
+
+### Тесты
+
+Из папки `starter`:
+
+```bash
+../.venv/bin/python -m unittest discover -s tests -v
+```
+
+```text
+test_all_clubs (test_lookup.LookupTests.test_all_clubs) ... ok
+test_lookup_is_case_sensitive (test_lookup.LookupTests.test_lookup_is_case_sensitive) ... ok
+test_unknown_club (test_lookup.LookupTests.test_unknown_club) ... ok
+test_ping (test_ping.PingTests.test_ping) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+```
+
+### tools/list
+
+```bash
+curl -sS -i http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  --data '{"jsonrpc":"2.0","id":6,"method":"tools/list","params":{}}'
+```
+
+```http
+HTTP/1.1 200 OK
+date: Mon, 07 Dec 2026 16:46:29 GMT
+server: uvicorn
+content-type: application/json
+content-length: 767
+
+{"jsonrpc":"2.0","id":6,"result":{"tools":[{"description":"Проверить связь с сервером","inputSchema":{"properties":{},"type":"object","title":"pingArguments"},"name":"ping","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"pingOutput"}},{"description":"Найти аудиторию клуба по точному идентификатору","inputSchema":{"properties":{"club_id":{"title":"Club Id","type":"string"}},"required":["club_id"],"type":"object","title":"lookup_club_roomArguments"},"name":"lookup_club_room","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"lookup_club_roomOutput"}}]}}
+```
+
+### orbit
+
+```bash
+curl -sS -i http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  --data '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"lookup_club_room","arguments":{"club_id":"orbit"}}}'
+```
+
+```http
+HTTP/1.1 200 OK
+date: Mon, 07 Dec 2026 16:46:29 GMT
+server: uvicorn
+content-type: application/json
+content-length: 135
+
+{"jsonrpc":"2.0","id":7,"result":{"content":[{"text":"Б-204","type":"text"}],"isError":false,"structuredContent":{"result":"Б-204"}}}
+```
+
+### ORBIT
+
+```bash
+curl -sS -i http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  --data '{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"lookup_club_room","arguments":{"club_id":"ORBIT"}}}'
+```
+
+```http
+HTTP/1.1 200 OK
+date: Mon, 07 Dec 2026 16:46:29 GMT
+server: uvicorn
+content-type: application/json
+content-length: 175
+
+{"jsonrpc":"2.0","id":8,"result":{"content":[{"text":"Клуб не найден","type":"text"}],"isError":false,"structuredContent":{"result":"Клуб не найден"}}}
+```
+
+- `orbit` - `Б-204`
+- `ORBIT` - `Клуб не найден`
+
+Оба вызова с `isError: false`.
 
 ## 8. Контейнер на ВМ
 

@@ -11,7 +11,6 @@ def ping() -> str:
 
 def lookup_club_room(club_id: str) -> str:
     """Найти аудиторию клуба по точному идентификатору"""
-    print(SCHEDULE)
     for club in SCHEDULE:
         if club["club_id"] == club_id:
             return club["room"]
