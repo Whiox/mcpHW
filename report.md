@@ -1,6 +1,6 @@
 # Отчет по ДЗ 5
 
-Я нарешал на **6**
+Я нарешал на **8**
 
 ## 4. Готовый инструмент на localhost
 
@@ -196,8 +196,103 @@ content-length: 175
 
 ## 8. Контейнер на ВМ
 
-- Мои команды сборки и запуска:
-- Вывод одного сеанса на ВМ: `docker ps`, список инструментов и вызов поиска с результатом:
+Локально в Docker.
+
+[starter/Dockerfile](starter/Dockerfile).
+
+Сборка и запуск из папки `starter`:
+
+```bash
+docker build -t mcphw:latest .
+docker run -d --name mcphw -p 127.0.0.1:8000:8000 mcphw:latest
+```
+
+```bash
+docker ps
+```
+
+```text
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS                      NAMES
+51958059e56a   mcphw:latest   "python server.py --…"   20 seconds ago   Up 19 seconds   127.0.0.1:8000->8000/tcp   mcphw
+```
+
+### initialize
+
+```bash
+curl -sS -i http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  --data '{"jsonrpc":"2.0","id":9,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}}}'
+```
+
+```http
+HTTP/1.1 200 OK
+date: Mon, 07 Dec 2026 17:04:54 GMT
+server: uvicorn
+content-type: application/json
+content-length: 275
+
+{"jsonrpc":"2.0","id":9,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"tools":{"listChanged":false}},"protocolVersion":"2025-11-25","serverInfo":{"name":"Клубное расписание","version":"0.1.0"}}}
+```
+
+### notifications/initialized
+
+```bash
+curl -sS -i http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  --data '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+```
+
+```http
+HTTP/1.1 202 Accepted
+date: Mon, 07 Dec 2026 17:04:54 GMT
+server: uvicorn
+content-type: application/json
+content-length: 0
+
+```
+
+### tools/list
+
+```bash
+curl -sS -i http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  --data '{"jsonrpc":"2.0","id":10,"method":"tools/list","params":{}}'
+```
+
+```http
+HTTP/1.1 200 OK
+date: Mon, 07 Dec 2026 17:04:54 GMT
+server: uvicorn
+content-type: application/json
+content-length: 768
+
+{"jsonrpc":"2.0","id":10,"result":{"tools":[{"description":"Проверить связь с сервером","inputSchema":{"properties":{},"type":"object","title":"pingArguments"},"name":"ping","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"pingOutput"}},{"description":"Найти аудиторию клуба по точному идентификатору","inputSchema":{"properties":{"club_id":{"title":"Club Id","type":"string"}},"required":["club_id"],"type":"object","title":"lookup_club_roomArguments"},"name":"lookup_club_room","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"type":"object","title":"lookup_club_roomOutput"}}]}}
+```
+
+### orbit
+
+```bash
+curl -sS -i http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  --data '{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"lookup_club_room","arguments":{"club_id":"orbit"}}}'
+```
+
+```http
+HTTP/1.1 200 OK
+date: Mon, 07 Dec 2026 17:04:54 GMT
+server: uvicorn
+content-type: application/json
+content-length: 136
+
+{"jsonrpc":"2.0","id":11,"result":{"content":[{"text":"Б-204","type":"text"}],"isError":false,"structuredContent":{"result":"Б-204"}}}
+```
 
 ## 10. Вопрос ассистенту
 
