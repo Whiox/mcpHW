@@ -1,0 +1,5 @@
+# Используется встроенный в gguf шаблон, точно работает на ollama 0.30.11.
+
+FROM ./YandexGPT-5-Lite-8B-instruct-Q4_K_M.gguf
+PARAMETER stop </s>
+

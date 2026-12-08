@@ -1,6 +1,6 @@
 # Отчет по ДЗ 5
 
-Я нарешал на **8**
+Я нарешал на **10**
 
 ## 4. Готовый инструмент на localhost
 
@@ -296,5 +296,41 @@ content-length: 136
 
 ## 10. Вопрос ассистенту
 
-- Название клиента и способ подключения к серверу на ВМ (без секретов):
-- Запись диалога или скриншоты: вопрос, имя вызванного инструмента, аргументы, результат, итоговый ответ:
+- Клиент: [ollama_chat.py](ollama_chat.py).
+- Модель: [YandexGPT-5-Lite-8B-instruct](https://huggingface.co/yandex/YandexGPT-5-Lite-8B-instruct). (за яндексгпт5лайт же дают доп баллы?)
+- Локальное имя в Ollama: `yandexgpt:latest`.
+
+- Сервер в Docker: `http://127.0.0.1:8000/mcp`.
+- Ollama `0.30.11`: `http://127.0.0.1:11434`.
+
+Модель выбирает инструмент + аргументы. Клиент выполняет вызов и возвращает результат. Вызов модель выдаёт текстом после `[TOOL_CALL_START]`.
+
+Запуск из папки проекта:
+
+```bash
+python3 ollama_chat.py 'Где встречается клуб с идентификатором orbit?'
+```
+
+Диалог:
+
+```text
+Модель: yandexgpt:latest
+MCP: http://127.0.0.1:8000/mcp
+Вопрос: Где встречается клуб с идентификатором orbit?
+Журнал: /home/whiox/1 year/IPD/mcpHW/dialogues/yandexgpt.jsonl
+Вызов: lookup_club_room {"club_id": "orbit"}
+Результат: {"content": [{"text": "Б-204", "type": "text"}], "isError": false, "structuredContent": {"result": "Б-204"}}
+Ответ: Клуб с идентификатором orbit встречается в комнате Б-204.
+```
+
+[Полный журнал запросов и ответов](dialogues/yandexgpt.jsonl).
+
+### Установка среды:
+- Модель: [GGUF](https://huggingface.co/yandex/YandexGPT-5-Lite-8B-instruct-GGUF/resolve/main/YandexGPT-5-Lite-8B-instruct-Q4_K_M.gguf)
+- рядом с [Modelfile](Modelfile)
+
+```bash
+ollama create yandexgpt -f Modelfile
+```
+
+Проверил, видит ли модель результат инструмента. Взял историю основного диалога, заменил аудиторию в сообщении `tool` на `ТЕСТ-731` и повторил только последний запрос к Ollama. Модель ответила этой аудиторией. [лог запросов модели к ollama](dialogues/template-check.jsonl)
